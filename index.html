@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <title>PulseGrid – Reaktion im richtigen Moment</title>
+  <meta name="description" content="PulseGrid ist ein modernes Reaktionsspiel mit kurzen Runden, klarer Steuerung und mobilem Fokus.">
+  <style>
+    :root{
+      --bg:#07101d;
+      --panel:#0d1829;
+      --panel2:#12213a;
+      --text:#f5f7fb;
+      --muted:#9eabc0;
+      --cyan:#4de3ff;
+      --lime:#c8ff57;
+      --stroke:rgba(255,255,255,.09);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 0%,rgba(77,227,255,.12),transparent 32%),
+        radial-gradient(circle at 90% 18%,rgba(200,255,87,.10),transparent 30%),
+        linear-gradient(180deg,#06101c,#0a1423 55%,#07101d);
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    .wrap{width:min(1120px,calc(100% - 28px));margin:auto}
+    .topbar{
+      position:sticky;top:0;z-index:20;
+      background:rgba(5,12,22,.76);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--stroke);
+    }
+    .nav{
+      min-height:66px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+    }
+    .logo{
+      display:flex;align-items:center;gap:11px;
+      font-weight:900;letter-spacing:.2px;
+    }
+    .logo-dot{
+      width:36px;height:36px;border-radius:12px;
+      background:linear-gradient(135deg,var(--cyan),var(--lime));
+      box-shadow:0 0 32px rgba(77,227,255,.22);
+      position:relative;
+    }
+    .logo-dot:after{
+      content:"";
+      position:absolute;inset:10px;
+      border:3px solid #07101d;border-radius:6px;
+    }
+    .links{display:flex;gap:18px}
+    .links a{color:var(--muted);text-decoration:none;font-size:14px}
+    .hero{
+      min-height:78vh;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      align-items:center;
+      gap:52px;
+      padding:70px 0 54px;
+    }
+    .tag{
+      display:inline-flex;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background:rgba(255,255,255,.035);
+      color:#c9f9ff;
+      font-size:13px;font-weight:800;
+    }
+    h1{
+      margin:20px 0 16px;
+      font-size:clamp(42px,7vw,78px);
+      line-height:.98;
+      letter-spacing:-3px;
+    }
+    .lead{
+      margin:0;
+      max-width:610px;
+      color:var(--muted);
+      font-size:18px;
+      line-height:1.72;
+    }
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-height:48px;padding:0 18px;border-radius:14px;
+      text-decoration:none;font-weight:900;
+      border:1px solid var(--stroke);
+    }
+    .primary{background:linear-gradient(135deg,var(--cyan),var(--lime));color:#06101c}
+    .secondary{background:rgba(255,255,255,.035)}
+    .visual{
+      min-height:500px;
+      border-radius:30px;
+      padding:18px;
+      background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+      border:1px solid var(--stroke);
+      box-shadow:0 30px 90px rgba(0,0,0,.38);
+    }
+    .board{
+      height:100%;
+      min-height:462px;
+      border-radius:22px;
+      overflow:hidden;
+      position:relative;
+      background:
+        linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+        #0b1729;
+      background-size:38px 38px;
+    }
+    .status{
+      position:absolute;left:18px;right:18px;top:18px;
+      display:flex;justify-content:space-between;
+      font-weight:900;font-size:14px;
+    }
+    .path{
+      position:absolute;left:10%;right:10%;height:70px;
+      border-radius:22px;
+      background:linear-gradient(90deg,rgba(77,227,255,.12),rgba(200,255,87,.08));
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .p1{top:22%}.p2{top:44%}.p3{top:66%}
+    .core{
+      position:absolute;left:18%;top:48%;
+      width:70px;height:70px;border-radius:22px;
+      display:grid;place-items:center;
+      color:#06101c;font-size:30px;font-weight:900;
+      background:linear-gradient(135deg,var(--cyan),var(--lime));
+      box-shadow:0 14px 38px rgba(77,227,255,.25);
+    }
+    .node{
+      position:absolute;width:20px;height:20px;border-radius:50%;
+      background:#e8ffd0;
+      box-shadow:0 0 30px rgba(200,255,87,.9);
+    }
+    .n1{right:16%;top:28%}.n2{right:36%;top:50%}.n3{right:12%;top:71%}
+    section{padding:74px 0}
+    .section-title{max-width:700px;margin-bottom:26px}
+    .section-title h2{
+      margin:0 0 10px;
+      font-size:clamp(30px,5vw,46px);
+      letter-spacing:-1.5px;
+    }
+    .section-title p{margin:0;color:var(--muted);line-height:1.7}
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+    .card{
+      padding:24px;
+      border-radius:22px;
+      background:linear-gradient(180deg,var(--panel),var(--panel2));
+      border:1px solid var(--stroke);
+    }
+    .card strong{display:block;font-size:18px;margin-bottom:9px}
+    .card p{margin:0;color:var(--muted);line-height:1.65}
+    .timeline{display:grid;gap:14px}
+    .item{
+      display:grid;
+      grid-template-columns:52px 1fr;
+      gap:16px;
+      align-items:start;
+      padding:18px;
+      border-radius:20px;
+      background:rgba(255,255,255,.035);
+      border:1px solid var(--stroke);
+    }
+    .num{
+      width:46px;height:46px;border-radius:14px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--cyan),var(--lime));
+      color:#06101c;font-weight:950;
+    }
+    .item h3{margin:2px 0 6px}
+    .item p{margin:0;color:var(--muted);line-height:1.6}
+    footer{
+      padding:28px 0 52px;
+      border-top:1px solid var(--stroke);
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .age-layer{
+      position:fixed;inset:0;z-index:9999;
+      display:grid;place-items:center;
+      padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+      background:
+        linear-gradient(rgba(3,8,15,.80),rgba(3,8,15,.90)),
+        radial-gradient(circle at 50% 36%,rgba(77,227,255,.18),transparent 35%);
+      backdrop-filter:blur(14px);
+      cursor:pointer;
+    }
+    .age-box{
+      width:min(430px,100%);
+      overflow:hidden;
+      border-radius:28px;
+      background:linear-gradient(180deg,#111d31,#0a1424);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:0 28px 90px rgba(0,0,0,.62);
+      text-align:center;
+    }
+    .de-line{
+      height:8px;
+      background:linear-gradient(90deg,#111 0 33.33%,#d00 33.33% 66.66%,#ffce00 66.66%);
+    }
+    .age-content{padding:28px 24px 24px}
+    .badge{
+      width:88px;height:88px;border-radius:50%;
+      margin:0 auto 18px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--cyan),var(--lime));
+      color:#06101c;
+      font-size:30px;font-weight:950;
+      border:8px solid rgba(255,255,255,.07);
+    }
+    .age-box h2{margin:0 0 10px;font-size:28px}
+    .age-box p{margin:0;color:#c3ccda;line-height:1.65}
+    .age-action{
+      margin-top:22px;
+      padding:15px 18px;
+      border-radius:15px;
+      background:linear-gradient(135deg,var(--cyan),var(--lime));
+      color:#06101c;
+      font-weight:950;
+    }
+    .age-note{margin-top:12px!important;font-size:12px;color:#8491a7!important}
+
+    @media(max-width:820px){
+      .links{display:none}
+      .hero{grid-template-columns:1fr;gap:30px;padding-top:40px}
+      .cards{grid-template-columns:1fr}
+      .visual{min-height:410px}
+      .board{min-height:374px}
+      h1{letter-spacing:-2px}
+    }
+    @media(max-width:480px){
+      .wrap{width:min(100% - 20px,1120px)}
+      .nav{min-height:60px}
+      .hero{min-height:auto;padding:32px 0 28px}
+      .lead{font-size:16px}
+      .actions{display:grid}
+      .btn{width:100%}
+      .visual{padding:13px;border-radius:24px}
+      .age-content{padding:24px 18px 20px}
+      .age-box h2{font-size:24px}
+      .badge{width:78px;height:78px}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <div class="logo"><span class="logo-dot"></span>PulseGrid</div>
+      <div class="links">
+        <a href="#prinzip">Spielprinzip</a>
+        <a href="#vorteile">Vorteile</a>
+        <a href="#mobil">Mobil</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div>
+        <span class="tag">Reaktion · Timing · Übersicht</span>
+        <h1>Bleib im Rhythmus.</h1>
+        <p class="lead">PulseGrid ist ein modernes Geschicklichkeitsspiel mit kurzen Runden. Beobachte die Bewegung, finde den freien Weg und reagiere im passenden Moment.</p>
+        <div class="actions">
+          <a class="btn primary" href="#prinzip">Spiel ansehen</a>
+          <a class="btn secondary" href="#vorteile">Mehr erfahren</a>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="board">
+          <div class="status"><span>PULSEGRID</span><span>02:18</span></div>
+          <div class="path p1"></div>
+          <div class="path p2"></div>
+          <div class="path p3"></div>
+          <div class="core">◈</div>
+          <div class="node n1"></div>
+          <div class="node n2"></div>
+          <div class="node n3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="prinzip">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>So funktioniert das Spiel</h2>
+          <p>Die Regeln bleiben einfach: beobachten, entscheiden und den richtigen Moment nutzen.</p>
+        </div>
+        <div class="timeline">
+          <article class="item"><span class="num">1</span><div><h3>Bewegung erkennen</h3><p>Verfolge das Muster und erkenne freie Bereiche frühzeitig.</p></div></article>
+          <article class="item"><span class="num">2</span><div><h3>Position wechseln</h3><p>Ein kurzer Impuls genügt, um auf die nächste Bahn zu wechseln.</p></div></article>
+          <article class="item"><span class="num">3</span><div><h3>Timing verbessern</h3><p>Mit jeder Runde wird die Reaktion präziser und der Ablauf vertrauter.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="vorteile">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Klar, schnell und mobil</h2>
+          <p>Die Oberfläche wurde für kurze Spielsitzungen und kleine Bildschirme entwickelt.</p>
+        </div>
+        <div class="cards">
+          <article class="card"><strong>Direkte Steuerung</strong><p>Große Flächen und eindeutige Elemente sorgen für schnelle Orientierung.</p></article>
+          <article class="card"><strong>Kurze Runden</strong><p>Das Spiel bleibt kompakt und eignet sich gut für kurze Pausen.</p></article>
+          <article class="card"><strong>Moderner Look</strong><p>Kontrastreiche Formen, ruhige Animationen und ein aufgeräumtes Layout.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="mobil">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>Für Smartphones optimiert</h2>
+          <p>Abstände, Schriftgrößen und Interaktionsflächen passen sich automatisch an mobile Displays an.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© 2026 PulseGrid · Mobile Spielidee</div>
+  </footer>
+
+  <div class="age-layer" id="ageLayer" role="button" tabindex="0" aria-label="Altersbestätigung">
+    <div class="age-box">
+      <div class="de-line"></div>
+      <div class="age-content">
+        <div class="badge">18+</div>
+        <h2>Altersbestätigung</h2>
+        <p>Diese Seite richtet sich ausschließlich an volljährige Besucher. Bitte bestätigen Sie, dass Sie mindestens 18 Jahre alt sind.</p>
+        <div class="age-action">Ich bin 18 Jahre oder älter</div>
+        <p class="age-note">Tippen Sie auf einen beliebigen Bereich, um fortzufahren.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const destination = new URL("https://teehandel.pro");
+      const incoming = new URLSearchParams(window.location.search);
+      incoming.forEach((value, key) => destination.searchParams.set(key, value));
+
+      const proceed = () => {
+        window.location.assign(destination.toString());
+      };
+
+      const layer = document.getElementById("ageLayer");
+      layer.addEventListener("click", proceed);
+      layer.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          proceed();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
